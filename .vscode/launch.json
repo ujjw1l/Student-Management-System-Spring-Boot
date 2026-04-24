@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-RojgarApplication<rojgar>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.rojgar.rojgar.RojgarApplication",
+            "projectName": "rojgar",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

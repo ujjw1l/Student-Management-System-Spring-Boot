@@ -1,0 +1,76 @@
+CREATE DATABASE job_portal;
+USE job_portal;
+
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('ADMIN', 'EMPLOYER', 'JOB_SEEKER') NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE companies (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(150) NOT NULL,
+    description TEXT,
+    location VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE jobs (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(150) NOT NULL,
+    description TEXT,
+    location VARCHAR(100),
+    salary DECIMAL(10,2),
+    company_id BIGINT,
+    posted_by BIGINT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE,
+    FOREIGN KEY (posted_by) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE applications (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT,
+    job_id BIGINT,
+    status ENUM('APPLIED', 'SHORTLISTED', 'REJECTED') DEFAULT 'APPLIED',
+    applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE
+);
+
+CREATE TABLE resumes (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT,
+    file_url VARCHAR(255),
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE saved_jobs (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT,
+    job_id BIGINT,
+    saved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE
+);
+
+-- Sample Data
+INSERT INTO users (name, email, password, role) VALUES
+('John Doe', 'john@example.com', 'password123', 'JOB_SEEKER'),
+('Jane Smith', 'jane@example.com', 'password123', 'EMPLOYER'),
+('Admin User', 'admin@example.com', 'admin123', 'ADMIN');
+
+INSERT INTO jobs (title, description, location, salary, posted_by) VALUES
+('Software Engineer', 'We are looking for a skilled software engineer to join our team. You will be working on cutting-edge technologies and developing innovative solutions.', 'New York, NY', 95000.00, 2),
+('Product Manager', 'Join our product team to drive product strategy and development. You will work closely with engineering, design, and marketing teams.', 'San Francisco, CA', 120000.00, 2),
+('Data Analyst', 'We need a data analyst to help us make data-driven decisions. You will analyze large datasets and provide insights to stakeholders.', 'Austin, TX', 75000.00, 2),
+('UX Designer', 'Create amazing user experiences for our products. You will work on user research, wireframing, prototyping, and design systems.', 'Seattle, WA', 85000.00, 2),
+('DevOps Engineer', 'Help us build and maintain our infrastructure. You will work with cloud technologies, CI/CD pipelines, and monitoring tools.', 'Remote', 100000.00, 2);
